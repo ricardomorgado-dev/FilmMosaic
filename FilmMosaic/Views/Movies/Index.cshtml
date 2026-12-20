@@ -1,0 +1,44 @@
+﻿@model List<FilmMosaic.Models.Movie>
+@{
+    ViewData["Title"] = "Catalog";
+}
+<h1>Catalog</h1>
+
+<p>
+    <a asp-controller="Movies" asp-action="Search">Search OMDb</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p>No movies in catalog yet.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Poster</th><th>Title</th><th>Year</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(m.PosterUrl))
+                        {
+                            <img src="@m.PosterUrl" alt="poster" style="height:80px" />
+                        }
+                    </td>
+                    <td>@m.Title</td>
+                    <td>@m.Year</td>
+                    <td>
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <form asp-action="Delete" method="post">
+                                <input type="hidden" name="id" value="@m.Id" />
+                                <button type="submit">Remove</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

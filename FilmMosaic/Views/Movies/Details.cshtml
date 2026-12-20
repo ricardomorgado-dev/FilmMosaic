@@ -1,0 +1,29 @@
+﻿@model FilmMosaic.Models.OmdbTitle
+@{
+    ViewData["Title"] = Model.Title;
+}
+<h1>@Model.Title (@Model.Year)</h1>
+
+<div style="display:flex;gap:16px">
+    @if (!string.IsNullOrWhiteSpace(Model.Poster))
+    {
+        <img src="@Model.Poster" alt="poster" style="height:220px" />
+    }
+    <div>
+        <p><strong>Genre:</strong> @Model.Genre</p>
+        <p><strong>Runtime:</strong> @Model.Runtime</p>
+        <p><strong>Director:</strong> @Model.Director</p>
+        <p><strong>Actors:</strong> @Model.Actors</p>
+        <p>@Model.Plot</p>
+
+        @if (User.IsInRole("Administrator"))
+        {
+            <form asp-action="AddToCatalog" method="post">
+                <input type="hidden" name="id" value="@Model.ImdbId" />
+                <button type="submit">Add to Catalog</button>
+            </form>
+        }
+    </div>
+</div>
+
+<p><a asp-action="Search">Back to Search</a></p>

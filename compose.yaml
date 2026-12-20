@@ -1,0 +1,38 @@
+name: filmmosaic-portfolio
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    volumes:
+      - sql_data:/var/opt/mssql
+  webapp:
+    build:
+      context: ./FilmMosaic
+      dockerfile: Dockerfile
+    depends_on:
+      - sqlserver
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=FilmMosaicDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env}
+      Jwt__Issuer: FilmMosaic
+      Jwt__Audience: FilmMosaicFlutter
+      Jwt__ExpiresMinutes: "120"
+      Omdb__BaseUrl: https://www.omdbapi.com/
+      Omdb__ApiKey: ${OMDB_API_KEY:?Set OMDB_API_KEY in .env}
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:?Set SEED_ADMIN_EMAIL in .env}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:?Set SEED_ADMIN_PASSWORD in .env}
+      PosterStorage__Path: /app/posters
+      VideoStorage__Path: /app/videos
+    ports:
+      - "127.0.0.1:5000:80"
+    volumes:
+      - poster_data:/app/posters
+      - video_data:/app/videos
+    restart: on-failure:5
+volumes:
+  sql_data:
+  poster_data:
+  video_data:

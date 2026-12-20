@@ -1,0 +1,39 @@
+﻿@model FilmMosaic.Models.OmdbSearchResult
+@{
+    ViewData["Title"] = "Search OMDb";
+    var q = (string?)ViewBag.Query;
+}
+<h1>Search OMDb</h1>
+
+<form asp-action="Search" method="get">
+    <input type="text" name="q" value="@q" placeholder="Search for a movie..." />
+    <button type="submit">Search</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(q))
+{
+    if (Model?.Search == null || !Model.Search.Any())
+    {
+        <p>No results.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var r in Model.Search)
+            {
+                <li style="margin-bottom:12px">
+                    <img src="@r.Poster" alt="poster" style="height:80px" />
+                    <strong>@r.Title</strong> (@r.Year)
+                    <a asp-action="Details" asp-route-id="@r.ImdbId">Details</a>
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <form asp-action="AddToCatalog" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@r.ImdbId" />
+                            <button type="submit">Add to Catalog</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}

@@ -1,0 +1,50 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewData["Title"] - FilmMosaic</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <li><a asp-controller="Admin" asp-action="Index">Admin Panel</a></li>
+                        <li><a asp-controller="Movies" asp-action="Index">Movies</a></li>
+                    }
+                    <li>
+                        <form asp-area="Identity" asp-page="/Account/Logout" method="post" id="logoutForm">
+                            <button type="submit">Logout</button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li><a asp-area="Identity" asp-page="/Account/Login">Login</a></li>
+                    <li><a asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+                }
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        @RenderBody()  @* <-- This is required *@
+    </div>
+
+    <footer>
+        <p>&copy; 2025 - FilmMosaic</p>
+    </footer>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
